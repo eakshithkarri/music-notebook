@@ -1,3 +1,101 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ── Custom scrollbar ─────────────────────────────── */
+* { scrollbar-width: thin; scrollbar-color: #8B0000 #060006; }
+*::-webkit-scrollbar       { width: 5px; }
+*::-webkit-scrollbar-track { background: #060006; }
+*::-webkit-scrollbar-thumb { background: #8B0000; border-radius: 3px; }
+
+/* ── Body defaults ────────────────────────────────── */
+body {
+  background-color: #060006;
+  color: #EDE0ED;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* ── Vine divider ─────────────────────────────────── */
+.vine-divider {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, #2A4A2A 20%, #8B0000 50%, #2A4A2A 80%, transparent 100%);
+}
+.vine-divider::before {
+  content: '✦';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #C9A96E;
+  font-size: 9px;
+  line-height: 1;
+  background: #060006;
+  padding: 0 6px;
+}
+
+/* ── Rose vein background ─────────────────────────── */
+.rose-vein-bg {
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(139,0,0,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 15% 80%,  rgba(139,0,0,0.07) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 60%,  rgba(139,0,0,0.07) 0%, transparent 45%);
+}
+
+/* ── Thorn left-border on section cards ──────────── */
+.thorn-section {
+  position: relative;
+  padding-left: 1.25rem;
+}
+.thorn-section::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, #8B0000, #2A4A2A 50%, #8B0000);
+  border-radius: 2px;
+}
+
+/* ── Gothic card hover glow ───────────────────────── */
+.gothic-card {
+  transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
+}
+.gothic-card:hover {
+  box-shadow: 0 0 22px rgba(139,0,0,0.35), 0 0 60px rgba(139,0,0,0.1);
+}
+
+/* ── Floating rose particles ──────────────────────── */
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: floatPetal var(--dur, 8s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  opacity: 0;
+}
+@keyframes floatPetal {
+  0%   { transform: translateY(0)      rotate(0deg);   opacity: 0.0; }
+  20%  { opacity: var(--max-opacity, 0.25); }
+  80%  { opacity: var(--max-opacity, 0.25); }
+  100% { transform: translateY(-120px) rotate(25deg);  opacity: 0.0; }
+}
+
+/* ── Inline editing ───────────────────────────────── */
+.inline-editing {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid #8B0000;
+  outline: none;
+  color: #EDE0ED;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  width: 100%;
+  padding: 2px 0;
+}
+
+/* ── Text shadow helpers ──────────────────────────── */
+.text-shadow-crimson { text-shadow: 0 0 24px rgba(139,0,0,0.55); }
+.text-shadow-gold    { text-shadow: 0 0 18px rgba(201,169,110,0.45); }

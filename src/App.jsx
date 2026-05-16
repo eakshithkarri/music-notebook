@@ -260,7 +260,7 @@ const InlineEdit = ({
   };
 
   if (editing) {
-    const sharedClass = `bg-slate-700 text-white rounded px-2 py-1 border-b-2 border-amber-400 outline-none w-full ${inputClassName}`;
+    const sharedClass = `bg-transparent text-ghost border-b border-crimson outline-none w-full ${inputClassName}`;
     return multiline ? (
       <textarea
         autoFocus
@@ -289,8 +289,8 @@ const InlineEdit = ({
       onClick={() => setEditing(true)}
       title="Click to edit"
     >
-      {value || <span className="text-slate-500 italic">{placeholder}</span>}
-      <Edit2 className="inline-block ml-1.5 mb-0.5 w-3.5 h-3.5 text-amber-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+      {value || <span className="text-mist italic">{placeholder}</span>}
+      <Edit2 className="inline-block ml-1.5 mb-0.5 w-3.5 h-3.5 text-gold opacity-0 group-hover:opacity-100 transition-opacity" />
     </Tag>
   );
 };
@@ -301,11 +301,11 @@ const InlineEdit = ({
 // ─────────────────────────────────────────────
 
 const ChordChip = ({ label, onRemove }) => (
-  <span className="inline-flex items-center gap-1 bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded-full px-3 py-0.5 text-sm font-mono">
+  <span className="inline-flex items-center gap-1 bg-crimson/20 text-petal border border-crimson/30 rounded-full px-3 py-0.5 text-sm font-mono">
     {label}
     <button
       onClick={onRemove}
-      className="ml-0.5 text-amber-400 hover:text-red-400 transition-colors"
+      className="ml-0.5 text-gold hover:text-petal transition-colors"
       title={`Remove ${label}`}
     >
       <X className="w-3 h-3" />
@@ -336,20 +336,20 @@ const SectionEditor = ({
   );
 
   return (
-    <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-3">
+    <div className="bg-surface/80 thorn-section border border-vine/60 border-l-crimson rounded-xl p-4 space-y-3">
       {/* Section Header Row */}
       <div className="flex items-center justify-between gap-2">
         <InlineEdit
           value={section.label}
           onSave={update("label")}
-          className="text-amber-400 font-semibold text-base"
-          inputClassName="text-amber-400 font-semibold"
+          className="text-gold font-semibold text-base"
+          inputClassName="text-gold font-semibold"
         />
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={onMoveUp}
             disabled={index === 0}
-            className="p-1.5 rounded hover:bg-slate-700 text-slate-400 hover:text-white disabled:opacity-30 transition"
+            className="p-1.5 rounded hover:bg-surface-3 text-mist hover:text-ghost disabled:opacity-30 transition"
             title="Move up"
           >
             <ChevronUp className="w-4 h-4" />
@@ -357,23 +357,23 @@ const SectionEditor = ({
           <button
             onClick={onMoveDown}
             disabled={index === total - 1}
-            className="p-1.5 rounded hover:bg-slate-700 text-slate-400 hover:text-white disabled:opacity-30 transition"
+            className="p-1.5 rounded hover:bg-surface-3 text-mist hover:text-ghost disabled:opacity-30 transition"
             title="Move down"
           >
             <ChevronDown className="w-4 h-4" />
           </button>
           {confirmDelete ? (
             <span className="flex items-center gap-1 text-sm">
-              <span className="text-red-400">Delete?</span>
+              <span className="text-petal">Delete?</span>
               <button
                 onClick={() => { onDelete(); setConfirmDelete(false); }}
-                className="px-2 py-0.5 rounded bg-red-500 hover:bg-red-400 text-white text-xs transition"
+                className="px-2 py-0.5 rounded bg-crimson-light hover:bg-crimson text-ghost text-xs transition"
               >
                 Yes
               </button>
               <button
                 onClick={() => setConfirmDelete(false)}
-                className="px-2 py-0.5 rounded bg-slate-600 hover:bg-slate-500 text-white text-xs transition"
+                className="px-2 py-0.5 rounded bg-surface-3 hover:bg-surface-3 text-ghost text-xs transition"
               >
                 No
               </button>
@@ -381,7 +381,7 @@ const SectionEditor = ({
           ) : (
             <button
               onClick={() => setConfirmDelete(true)}
-              className="p-1.5 rounded hover:bg-red-900/40 text-slate-500 hover:text-red-400 transition"
+              className="p-1.5 rounded hover:bg-crimson-dark/40 text-mist hover:text-petal transition"
               title="Delete section"
             >
               <Trash2 className="w-4 h-4" />
@@ -392,11 +392,11 @@ const SectionEditor = ({
 
       {/* Chords */}
       <div>
-        <p className="text-xs text-slate-500 uppercase tracking-wide mb-1">Chord Progression</p>
+        <p className="text-xs text-mist uppercase tracking-widest mb-1">Chord Progression</p>
         <InlineEdit
           value={section.chords}
           onSave={update("chords")}
-          className="font-mono text-sm text-slate-200"
+          className="font-mono text-sm text-ghost/90"
           inputClassName="font-mono text-sm"
           placeholder="e.g. G - Em - C - D"
         />
@@ -404,11 +404,11 @@ const SectionEditor = ({
 
       {/* Lyrics */}
       <div>
-        <p className="text-xs text-slate-500 uppercase tracking-wide mb-1">Lyrics</p>
+        <p className="text-xs text-mist uppercase tracking-widest mb-1">Lyrics</p>
         <InlineEdit
           value={section.lyrics}
           onSave={update("lyrics")}
-          className="text-slate-300 text-sm whitespace-pre-wrap leading-relaxed"
+          className="text-ghost/80 text-sm whitespace-pre-wrap leading-relaxed"
           inputClassName="text-sm leading-relaxed"
           multiline
           placeholder="Enter lyrics…"
@@ -485,12 +485,12 @@ const SongDetail = ({ song, vocalist, onUpdate, onBack }) => {
   }, [song, onUpdate]);
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white">
+    <div className="min-h-screen bg-void text-ghost rose-vein-bg">
       {/* Top Bar */}
-      <div className="sticky top-0 z-10 bg-slate-900/95 backdrop-blur border-b border-slate-700 px-4 py-3 flex items-center gap-3">
+      <div className="sticky top-0 z-10 bg-void/95 backdrop-blur border-b border-vine/50 px-4 py-3 flex items-center gap-3">
         <button
           onClick={onBack}
-          className="flex items-center gap-1.5 text-amber-400 hover:text-amber-300 transition font-medium"
+          className="flex items-center gap-1.5 text-gold hover:text-gold/80 transition font-serif tracking-wider"
         >
           <ArrowLeft className="w-5 h-5" />
           <span className="text-sm">{vocalist.name}</span>
@@ -504,11 +504,11 @@ const SongDetail = ({ song, vocalist, onUpdate, onBack }) => {
             as="h1"
             value={song.title}
             onSave={update("title")}
-            className="text-3xl font-bold text-white leading-tight"
+            className="text-4xl font-serif font-bold text-ghost leading-tight"
             inputClassName="text-3xl font-bold"
           />
-          <p className="text-slate-500 text-sm mt-1">
-            Vocalist: <span className="text-slate-300">{vocalist.name}</span>
+          <p className="text-mist text-sm mt-1">
+            Vocalist: <span className="text-ghost/80">{vocalist.name}</span>
           </p>
         </div>
 
@@ -522,13 +522,13 @@ const SongDetail = ({ song, vocalist, onUpdate, onBack }) => {
           ].map(({ label, field, value, inputType }) => (
             <div
               key={field}
-              className="bg-slate-800 rounded-lg p-3 border border-slate-700"
+              className="bg-surface rounded-lg p-3 border border-vine/60 gothic-card"
             >
-              <p className="text-xs text-slate-500 uppercase tracking-wide mb-1">{label}</p>
+              <p className="text-xs text-mist uppercase tracking-widest mb-1">{label}</p>
               <InlineEdit
                 value={value}
                 onSave={update(field)}
-                className="font-semibold text-white"
+                className="font-semibold text-ghost"
                 inputType={inputType}
                 placeholder={`Set ${label}`}
               />
@@ -537,13 +537,13 @@ const SongDetail = ({ song, vocalist, onUpdate, onBack }) => {
         </div>
 
         {/* Chords Used */}
-        <div className="bg-slate-800 rounded-xl border border-slate-700 p-4">
-          <p className="text-xs text-slate-500 uppercase tracking-wide mb-3 flex items-center gap-1">
+        <div className="bg-surface rounded-xl border border-vine/60 p-4">
+          <p className="text-xs text-mist uppercase tracking-widest mb-3 flex items-center gap-1">
             <Music className="w-3.5 h-3.5" /> Chords Used
           </p>
           <div className="flex flex-wrap gap-2 mb-3">
             {song.chordsUsed.length === 0 && (
-              <span className="text-slate-500 italic text-sm">No chords added yet</span>
+              <span className="text-mist italic text-sm">No chords added yet</span>
             )}
             {song.chordsUsed.map((c) => (
               <ChordChip key={c} label={c} onRemove={() => removeChord(c)} />
@@ -553,7 +553,7 @@ const SongDetail = ({ song, vocalist, onUpdate, onBack }) => {
             <div className="flex items-center gap-2">
               <input
                 autoFocus
-                className="bg-slate-700 border-b-2 border-amber-400 outline-none px-2 py-1 rounded text-white text-sm font-mono w-24"
+                className="bg-surface-3 border-b-2 border-crimson outline-none px-2 py-1 rounded text-ghost text-sm font-mono w-24"
                 placeholder="Chord…"
                 value={newChord}
                 onChange={(e) => setNewChord(e.target.value)}
@@ -562,12 +562,12 @@ const SongDetail = ({ song, vocalist, onUpdate, onBack }) => {
                   if (e.key === "Escape") { setAddingChord(false); setNewChord(""); }
                 }}
               />
-              <button onClick={addChord} className="text-green-400 hover:text-green-300 transition">
+              <button onClick={addChord} className="text-vine-bright hover:text-vine-bright transition">
                 <Check className="w-4 h-4" />
               </button>
               <button
                 onClick={() => { setAddingChord(false); setNewChord(""); }}
-                className="text-slate-500 hover:text-red-400 transition"
+                className="text-mist hover:text-petal transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -575,7 +575,7 @@ const SongDetail = ({ song, vocalist, onUpdate, onBack }) => {
           ) : (
             <button
               onClick={() => setAddingChord(true)}
-              className="flex items-center gap-1 text-amber-400 hover:text-amber-300 text-sm transition"
+              className="flex items-center gap-1 text-gold hover:text-gold/80 text-sm transition"
             >
               <Plus className="w-4 h-4" /> Add Chord
             </button>
@@ -585,16 +585,16 @@ const SongDetail = ({ song, vocalist, onUpdate, onBack }) => {
         {/* Song Structure */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-white">Song Structure</h2>
+            <h2 className="text-xl font-serif font-semibold text-ghost">Song Structure</h2>
             <button
               onClick={addSection}
-              className="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-900 font-semibold text-sm px-3 py-1.5 rounded-lg transition"
+              className="flex items-center gap-1.5 bg-crimson hover:bg-crimson-light text-ghost font-semibold text-sm px-3 py-1.5 rounded-lg transition"
             >
               <Plus className="w-4 h-4" /> Add Section
             </button>
           </div>
           {song.sections.length === 0 && (
-            <div className="text-center py-8 text-slate-500 italic">
+            <div className="text-center py-8 text-mist italic">
               No sections yet. Add one to start building your arrangement.
             </div>
           )}
@@ -615,14 +615,14 @@ const SongDetail = ({ song, vocalist, onUpdate, onBack }) => {
         </div>
 
         {/* Performance Notes */}
-        <div className="bg-slate-800 rounded-xl border border-slate-700 p-4">
-          <p className="text-xs text-slate-500 uppercase tracking-wide mb-2 flex items-center gap-1">
+        <div className="bg-surface rounded-xl border border-vine/60 p-4">
+          <p className="text-xs text-mist uppercase tracking-widest mb-2 flex items-center gap-1">
             <BookOpen className="w-3.5 h-3.5" /> Performance Notes
           </p>
           <InlineEdit
             value={song.performanceNotes}
             onSave={update("performanceNotes")}
-            className="text-slate-300 text-sm leading-relaxed whitespace-pre-wrap"
+            className="text-ghost/80 text-sm leading-relaxed whitespace-pre-wrap"
             multiline
             placeholder="Add notes about dynamics, key changes, capo quirks…"
           />
@@ -642,12 +642,12 @@ const SongCard = ({ song, onClick, onDelete }) => {
 
   return (
     <div
-      className="group flex items-center justify-between bg-slate-800 hover:bg-slate-750 border border-slate-700 hover:border-amber-500/40 rounded-xl px-4 py-3.5 transition cursor-pointer"
+      className="group gothic-card flex items-center justify-between bg-surface hover:bg-surface-2 border border-vine/60 hover:border-crimson/40 rounded-xl px-4 py-3.5 transition cursor-pointer"
       onClick={() => !confirmDelete && onClick()}
     >
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-white truncate">{song.title}</p>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="font-serif font-semibold text-ghost truncate">{song.title}</p>
+        <p className="text-xs text-mist mt-0.5">
           {song.key} &bull; {song.timeSignature} &bull; {song.bpm} BPM
           {song.capo > 0 && ` • Capo ${song.capo}`}
         </p>
@@ -658,16 +658,16 @@ const SongCard = ({ song, onClick, onDelete }) => {
       >
         {confirmDelete ? (
           <span className="flex items-center gap-1 text-sm">
-            <span className="text-red-400 text-xs">Delete?</span>
+            <span className="text-petal text-xs">Delete?</span>
             <button
               onClick={() => onDelete()}
-              className="px-2 py-0.5 rounded bg-red-500 hover:bg-red-400 text-white text-xs transition"
+              className="px-2 py-0.5 rounded bg-crimson-light hover:bg-crimson text-ghost text-xs transition"
             >
               Yes
             </button>
             <button
               onClick={() => setConfirmDelete(false)}
-              className="px-2 py-0.5 rounded bg-slate-600 hover:bg-slate-500 text-white text-xs transition"
+              className="px-2 py-0.5 rounded bg-surface-3 hover:bg-surface-3 text-ghost text-xs transition"
             >
               No
             </button>
@@ -675,7 +675,7 @@ const SongCard = ({ song, onClick, onDelete }) => {
         ) : (
           <button
             onClick={() => setConfirmDelete(true)}
-            className="p-1.5 rounded hover:bg-red-900/40 text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition"
+            className="p-1.5 rounded hover:bg-crimson-dark/40 text-mist/60 hover:text-petal opacity-0 group-hover:opacity-100 transition"
             title="Delete song"
           >
             <Trash2 className="w-4 h-4" />
@@ -711,12 +711,12 @@ const SongList = ({
   }, [addingTitle, onAddSong]);
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white">
+    <div className="min-h-screen bg-void text-ghost rose-vein-bg">
       {/* Top Bar */}
-      <div className="sticky top-0 z-10 bg-slate-900/95 backdrop-blur border-b border-slate-700 px-4 py-3 flex items-center gap-3">
+      <div className="sticky top-0 z-10 bg-void/95 backdrop-blur border-b border-vine/50 px-4 py-3 flex items-center gap-3">
         <button
           onClick={onBack}
-          className="flex items-center gap-1.5 text-amber-400 hover:text-amber-300 transition font-medium"
+          className="flex items-center gap-1.5 text-gold hover:text-gold/80 transition font-serif tracking-wider"
         >
           <ArrowLeft className="w-5 h-5" />
           <span className="text-sm">Roster</span>
@@ -730,11 +730,11 @@ const SongList = ({
             as="h1"
             value={vocalist.name}
             onSave={(name) => onUpdateVocalist({ ...vocalist, name })}
-            className="text-2xl font-bold text-white"
+            className="text-3xl font-serif font-bold text-ghost"
             inputClassName="text-2xl font-bold"
           />
         </div>
-        <p className="text-slate-500 text-sm mb-6">
+        <p className="text-mist text-sm mb-6">
           {songs.length} {songs.length === 1 ? "song" : "songs"}
         </p>
 
@@ -742,8 +742,8 @@ const SongList = ({
         {songs.length === 0 && !adding && (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <div className="text-5xl mb-4">🎵</div>
-            <p className="text-slate-400 font-medium mb-1">No songs yet</p>
-            <p className="text-slate-600 text-sm mb-5">
+            <p className="text-mist font-medium mb-1">No songs yet</p>
+            <p className="text-mist/60 text-sm mb-5">
               Add your first song below to start building this vocalist's setlist.
             </p>
           </div>
@@ -765,7 +765,7 @@ const SongList = ({
           <div className="flex items-center gap-2 mt-2">
             <input
               autoFocus
-              className="flex-1 bg-slate-800 border-b-2 border-amber-400 outline-none px-3 py-2 rounded text-white placeholder-slate-500"
+              className="flex-1 bg-surface border-b-2 border-crimson outline-none px-3 py-2 rounded text-ghost placeholder-mist"
               placeholder="Song title…"
               value={addingTitle}
               onChange={(e) => setAddingTitle(e.target.value)}
@@ -776,13 +776,13 @@ const SongList = ({
             />
             <button
               onClick={confirmAdd}
-              className="p-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-900 transition"
+              className="p-2 rounded-lg bg-crimson hover:bg-crimson-light text-ghost transition"
             >
               <Check className="w-5 h-5" />
             </button>
             <button
               onClick={() => { setAdding(false); setAddingTitle(""); }}
-              className="p-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition"
+              className="p-2 rounded-lg bg-surface-3 hover:bg-surface-3 text-ghost transition"
             >
               <X className="w-5 h-5" />
             </button>
@@ -790,7 +790,7 @@ const SongList = ({
         ) : (
           <button
             onClick={() => setAdding(true)}
-            className="w-full flex items-center justify-center gap-2 border border-dashed border-amber-500/40 hover:border-amber-400 text-amber-400 hover:text-amber-300 rounded-xl py-3 transition"
+            className="w-full flex items-center justify-center gap-2 border border-dashed border-crimson/40 hover:border-crimson text-gold hover:text-gold/80 rounded-xl py-3 transition font-serif tracking-wider"
           >
             <Plus className="w-5 h-5" />
             Add Song
@@ -811,16 +811,16 @@ const VocalistCard = ({ vocalist, songCount, onClick, onDelete }) => {
 
   return (
     <div
-      className="group flex items-center justify-between bg-slate-800 hover:bg-slate-750 border border-slate-700 hover:border-amber-500/40 rounded-xl px-4 py-4 cursor-pointer transition"
+      className="group gothic-card flex items-center justify-between bg-surface hover:bg-surface-2 border border-vine/60 hover:border-crimson/40 rounded-xl px-4 py-4 cursor-pointer transition"
       onClick={() => !confirmDelete && onClick()}
     >
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
-          <Mic2 className="w-5 h-5 text-amber-400" />
+        <div className="w-10 h-10 rounded-full bg-crimson/20 border border-crimson/30 flex items-center justify-center shrink-0">
+          <Mic2 className="w-5 h-5 text-crimson-light" />
         </div>
         <div className="min-w-0">
-          <p className="font-semibold text-white truncate">{vocalist.name}</p>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="font-serif font-semibold text-ghost truncate">{vocalist.name}</p>
+          <p className="text-xs text-mist mt-0.5">
             {songCount} {songCount === 1 ? "song" : "songs"}
           </p>
         </div>
@@ -831,16 +831,16 @@ const VocalistCard = ({ vocalist, songCount, onClick, onDelete }) => {
       >
         {confirmDelete ? (
           <span className="flex items-center gap-1 text-sm">
-            <span className="text-red-400 text-xs">Delete all?</span>
+            <span className="text-petal text-xs">Delete all?</span>
             <button
               onClick={() => onDelete()}
-              className="px-2 py-0.5 rounded bg-red-500 hover:bg-red-400 text-white text-xs transition"
+              className="px-2 py-0.5 rounded bg-crimson-light hover:bg-crimson text-ghost text-xs transition"
             >
               Yes
             </button>
             <button
               onClick={() => setConfirmDelete(false)}
-              className="px-2 py-0.5 rounded bg-slate-600 hover:bg-slate-500 text-white text-xs transition"
+              className="px-2 py-0.5 rounded bg-surface-3 hover:bg-surface-3 text-ghost text-xs transition"
             >
               No
             </button>
@@ -848,7 +848,7 @@ const VocalistCard = ({ vocalist, songCount, onClick, onDelete }) => {
         ) : (
           <button
             onClick={() => setConfirmDelete(true)}
-            className="p-1.5 rounded hover:bg-red-900/40 text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition"
+            className="p-1.5 rounded hover:bg-crimson-dark/40 text-mist/60 hover:text-petal opacity-0 group-hover:opacity-100 transition"
             title="Delete vocalist"
           >
             <Trash2 className="w-4 h-4" />
@@ -876,31 +876,30 @@ const VocalistList = ({ vocalists, songs, onSelectVocalist, onAddVocalist, onDel
   }, [addingName, onAddVocalist]);
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white">
+    <div className="min-h-screen bg-void text-ghost rose-vein-bg">
       {/* Header */}
-      <header className="sticky top-0 z-10 bg-slate-900/95 backdrop-blur border-b border-slate-700 px-4 py-4">
+      <header className="sticky top-0 z-10 bg-void/95 backdrop-blur border-b border-vine/50 px-4 py-4">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Guitar className="w-6 h-6 text-amber-400" />
-            <h1 className="text-xl font-bold text-white tracking-tight">My Music Notebook</h1>
+            <Guitar className="w-6 h-6 text-crimson-light" />
+            <h1 className="text-2xl font-serif font-bold text-ghost tracking-widest uppercase">✦ My Music Notebook ✦</h1>
           </div>
-          <span className="text-xs text-slate-600 font-mono">
-            {vocalists.length} vocalist{vocalists.length !== 1 ? "s" : ""}
-          </span>
+          <span className="text-xs text-mist font-mono tracking-widest">{vocalists.length} vocalist{vocalists.length !== 1 ? "s" : ""}</span>
         </div>
       </header>
 
       <div className="max-w-2xl mx-auto px-4 py-6">
-        <p className="text-slate-500 text-sm mb-5">
+        <p className="text-mist text-sm mb-5">
           Your personal tab &amp; performance notebook.
         </p>
+        <div className="vine-divider my-4" />
 
         {vocalists.length === 0 && !adding && (
           <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="text-6xl mb-5">🎤</div>
-            <p className="text-slate-300 font-semibold text-lg mb-1">No vocalists yet</p>
-            <p className="text-slate-500 text-sm mb-6">
-              Add your first vocalist to start organising your music.
+            <div className="text-6xl mb-5 animate-float">🌹</div>
+            <p className="text-ghost/80 font-serif font-semibold text-xl mb-1">No vocalists yet</p>
+            <p className="text-mist text-sm mb-6">
+              Add your first vocalist to begin the descent.
             </p>
           </div>
         )}
@@ -922,7 +921,7 @@ const VocalistList = ({ vocalists, songs, onSelectVocalist, onAddVocalist, onDel
           <div className="flex items-center gap-2 mt-2">
             <input
               autoFocus
-              className="flex-1 bg-slate-800 border-b-2 border-amber-400 outline-none px-3 py-2 rounded text-white placeholder-slate-500"
+              className="flex-1 bg-transparent border-b border-crimson outline-none px-3 py-2 text-ghost placeholder-mist font-serif"
               placeholder="Vocalist name…"
               value={addingName}
               onChange={(e) => setAddingName(e.target.value)}
@@ -933,13 +932,13 @@ const VocalistList = ({ vocalists, songs, onSelectVocalist, onAddVocalist, onDel
             />
             <button
               onClick={confirmAdd}
-              className="p-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-900 transition"
+              className="p-2 rounded-lg bg-crimson hover:bg-crimson-light text-ghost transition"
             >
               <Check className="w-5 h-5" />
             </button>
             <button
               onClick={() => { setAdding(false); setAddingName(""); }}
-              className="p-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition"
+              className="p-2 rounded-lg bg-surface-2 hover:bg-surface-3 text-ghost transition"
             >
               <X className="w-5 h-5" />
             </button>
@@ -947,7 +946,7 @@ const VocalistList = ({ vocalists, songs, onSelectVocalist, onAddVocalist, onDel
         ) : (
           <button
             onClick={() => setAdding(true)}
-            className="w-full flex items-center justify-center gap-2 border border-dashed border-amber-500/40 hover:border-amber-400 text-amber-400 hover:text-amber-300 rounded-xl py-3.5 transition"
+            className="w-full flex items-center justify-center gap-2 border border-dashed border-crimson/40 hover:border-crimson text-gold hover:text-gold/80 rounded-xl py-4 transition font-serif tracking-wider"
           >
             <Plus className="w-5 h-5" />
             Add Vocalist
