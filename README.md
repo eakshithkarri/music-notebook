@@ -1,263 +1,140 @@
-# 🎵 My Music Notebook
+# 🌹 My Music Notebook (Obsidian Bloom Edition)
 
-A fully client-side React single-page application for musicians to organise their vocal tabs, chord sheets, song structures, and performance notes — all in one dark-themed, mobile-friendly notebook.
+A beautifully styled, cloud-persisted single-page React application for musicians to organize their vocalists, songs, chord sheets, structures, and live performance notes. It features a stunning **Gothic "Obsidian Bloom"** aesthetic, secure **user authentication**, and **real-time cloud database synchronization** via **Supabase**.
 
 ---
 
-## Table of Contents
-
+## ✦ Table of Contents
 - [Overview](#overview)
+- [Design Aesthetics](#design-aesthetics)
 - [Features](#features)
-- [App Architecture](#app-architecture)
-  - [Page 1 – Vocalist Roster](#page-1--vocalist-roster)
-  - [Page 2 – Song List](#page-2--song-list)
-  - [Page 3 – Song Detail / Tab Sheet](#page-3--song-detail--tab-sheet)
-- [Data Model](#data-model)
-- [Components](#components)
 - [Tech Stack](#tech-stack)
-- [Getting Started](#getting-started)
+- [Backend & Data Model (Supabase)](#backend--data-model-supabase)
+- [Getting Started & Local Run](#getting-started--local-run)
+- [Hosting on Vercel](#hosting-on-vercel)
 - [Project Structure](#project-structure)
-- [Design Decisions](#design-decisions)
-- [Keyboard Shortcuts](#keyboard-shortcuts)
 
 ---
 
-## Overview
+## ✦ Overview
+**My Music Notebook** has evolved from a stateless mock into a secure, multi-user cloud platform. 
 
-**My Music Notebook** is a single-file React app (`App.jsx`) that lets you keep track of vocalists, their songs, full chord/tab arrangements, and live performance notes. Everything lives in memory via React state — there is no backend, no database, and no `localStorage`. The app resets on page refresh, making it ideal for use as an embedded tool (e.g. inside a Claude artifact) or as a launchpad for adding persistence later.
+Users can sign up and create their own personal artist rosters. All vocalists, song titles, custom chord structures, lyrics, and performance notes are securely stored in the cloud, completely private to each user, and synchronised in real time. 
 
 ---
 
-## Features
+## ✦ Design Aesthetics ("Obsidian Bloom")
+The visual style is custom-crafted to deliver a premium, premium dark-romantic aesthetic:
+- 🖤 **Obsidian Void Backgrounds (`bg-void`):** A deep, velvety black canvas with a subtle gothic feel.
+- 🌹 **Crimson & Moss-Green Accents:** Striking rose-red highlights (`text-crimson-light` / `bg-crimson`) paired with mossy/vine tones for subtle, organic borders.
+- ⚰️ **Gothic Serif Typography:** Custom serif headers that feel elegant, premium, and alive.
+- ✨ **Micro-Animations:** Fluid floating emojis, subtle hover expansions, and high-quality slide transitions for click-to-edit fields.
 
-| Category | What it does |
+---
+
+## ✦ Features
+
+| Feature | Description |
 |---|---|
-| **Vocalist management** | Add, rename (inline), and delete vocalists. Deleting a vocalist also removes all their songs. |
-| **Song management** | Add, delete, and browse songs per vocalist. Each song shows its key, time signature, and BPM at a glance. |
-| **Full tab sheet** | Every song has a complete detail page with all metadata inline-editable. |
-| **Chord chips** | A tag/pill system to list the chords used in a song. Add or remove individual chords. |
-| **Song structure editor** | Build an arrangement out of named sections (Intro, Verse, Chorus, Bridge, etc.). Each section holds a chord progression and a full lyrics block. Sections can be reordered with ↑/↓ buttons and deleted with inline confirmation. |
-| **Performance notes** | A freeform textarea for notes like dynamics, key-change cues, capo quirks, and stage reminders. |
-| **Inline editing everywhere** | Click any piece of text to edit it. A pencil icon (✏️) appears on hover as a visual hint. Press **Enter** to save, **Escape** to cancel. |
-| **No modals, no popups** | All confirmations (delete vocalist, delete song, delete section) are handled inline on the card itself — no `alert()`, `confirm()`, or modal dialogs. |
-| **Seed data** | The app starts pre-populated with 2 vocalists and 5 songs (including realistic lyrics, chord progressions, keys, BPMs, and capo positions) so you can explore the UI immediately. |
-| **Empty states** | Friendly emoji-based illustrations appear when there are no vocalists or no songs yet. |
-| **Mobile-friendly** | Full-width cards, large tap targets (≥ 44 px), no horizontal scroll. |
+| 🔐 **Secure Authentication** | Built-in **Sign In** and **Sign Up** using Supabase Auth (Email/Password). |
+| 👤 **Per-User Isolation** | Row Level Security (RLS) ensures each registered user only sees their own vocalists and songs. |
+| ☁️ **Cloud Data Persistence** | Every change is saved directly to your cloud PostgreSQL database in real-time. No page refresh ever wipes your data. |
+| 🎤 **Vocalist & Song Manager** | Organize vocalists and associate custom song catalogs with inline adding, editing, and deletion. |
+| 🎼 **Mono Chord Progression & Lyrics** | Fully editable song sheets built out of reorderable structure sections (Intro, Chorus, Verse) featuring chord chips and monospaced tabs. |
+| 📝 **Performance Notes** | Store dynamics, capo positions, staging guides, and reminders. |
+| 🖱️ **Zero-Modal Click-to-Edit** | Hover to reveal gold pencil indicators and edit text directly on the page. Confirm or delete inline without popups. |
 
 ---
 
-## App Architecture
+## ✦ Tech Stack
 
-Navigation is managed with a single `currentView` state object (no routing library):
+- **Frontend:** React 18 (Hooks-driven with `useState`, `useEffect`, `useCallback`)
+- **Styling:** CSS3 & Tailwind CSS (Obsidian Bloom variables)
+- **Icons:** `lucide-react`
+- **Database & Backend-as-a-Service:** **Supabase** (PostgreSQL Database + Auth API)
+- **Deployment:** Optimized for **Vercel**
 
-```js
-{ page: 'vocalists' | 'songs' | 'song-detail', vocalistId, songId }
+---
+
+## ✦ Backend & Data Model (Supabase)
+
+The Postgres schema consists of two secure tables linked to the Supabase auth schema:
+
+### 1. `vocalists`
+```sql
+create table vocalists (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references auth.users(id) on delete cascade not null,
+  name text not null,
+  created_at timestamptz default now()
+);
 ```
 
-### Page 1 – Vocalist Roster
-
-The home page. Shows a scrollable list of vocalist cards.
-
-- Each card displays: **vocalist name** + **number of songs**.
-- Click a card → go to that vocalist's song list (Page 2).
-- **+ Add Vocalist** — expands an inline input field. Press **Enter** or click ✓ to save. Press **Escape** or click ✗ to cancel.
-- **Trash icon** on hover → shows an inline `"Delete all? Yes / No"` confirmation directly on the card.
-
----
-
-### Page 2 – Song List
-
-A filtered list of songs belonging to the selected vocalist.
-
-- **Back** button → returns to Page 1.
-- **Vocalist name** at the top is inline-editable (click to edit).
-- Song cards show: **title**, **key**, **time signature**, and **BPM**. Capo position appears if set.
-- Click a song card → go to the song's tab sheet (Page 3).
-- **+ Add Song** → inline input to enter a title. New songs are created with sensible defaults (C Major, 4/4, 120 BPM, no capo).
-- **Trash icon** on each card → inline delete confirmation.
-
----
-
-### Page 3 – Song Detail / Tab Sheet
-
-The core editor. All fields are individually inline-editable.
-
-| Field | Type | Notes |
-|---|---|---|
-| **Song Title** | Text (h1) | Prominent, large header |
-| **Vocalist** | Display only | Not editable here |
-| **Key** | Text | e.g. `G Major`, `C# Minor` |
-| **Time Signature** | Text | e.g. `4/4`, `6/8`, `3/4` |
-| **Tempo / BPM** | Number | Beats per minute |
-| **Capo** | Number | `0` = no capo |
-| **Chords Used** | Tag list | Add chips with **+ Add Chord**; remove each with × |
-| **Song Structure** | Section list | See below |
-| **Performance Notes** | Textarea | Freeform notes for live performance |
-
-#### Song Structure Sections
-
-Each section contains:
-- **Label** — inline-editable (e.g. `Intro`, `Verse 1`, `Bridge`)
-- **Chord Progression** — inline-editable monospace text (e.g. `G - Em - C - D`)
-- **Lyrics** — resizable textarea, inline-editable
-- **↑ / ↓** buttons to reorder sections
-- **× delete** button with inline `"Delete? Yes / No"` confirmation
-
-The **+ Add Section** button appends a blank section at the bottom.
-
----
-
-## Data Model
-
-```js
-// A vocalist
-vocalist: {
-  id: string,          // generated with Date.now() + Math.random()
-  name: string
-}
-
-// A song
-song: {
-  id: string,
-  vocalistId: string,  // foreign key → vocalist.id
-  title: string,
-  key: string,         // e.g. "G Major"
-  timeSignature: string, // e.g. "4/4"
-  bpm: number,
-  capo: number,        // 0 = no capo
-  chordsUsed: string[], // e.g. ["G", "Em", "C", "D"]
-  sections: section[],
-  performanceNotes: string
-}
-
-// A song section
-section: {
-  id: string,
-  label: string,       // e.g. "Verse 1"
-  chords: string,      // e.g. "G - Em - C - D"
-  lyrics: string       // multi-line lyrics text
-}
-```
-
-ID generation pattern used throughout:
-
-```js
-const genId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+### 2. `songs`
+```sql
+create table songs (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references auth.users(id) on delete cascade not null,
+  vocalist_id uuid references vocalists(id) on delete cascade not null,
+  title text not null,
+  key text default 'C Major',
+  time_signature text default '4/4',
+  bpm integer default 120,
+  capo integer default 0,
+  chords_used text[] default '{}',
+  performance_notes text default '',
+  sections jsonb default '[]',
+  created_at timestamptz default now()
+);
 ```
 
 ---
 
-## Components
+## ✦ Getting Started & Local Run
 
-All components are defined in the single `App.jsx` file. Here is a quick reference:
+### Prerequisites
+Make sure you have Node.js installed on your system.
 
-| Component | Purpose |
-|---|---|
-| `App` | Root component. Owns all state (`vocalists`, `songs`, `view`). Handles all CRUD operations and renders the correct page based on `currentView`. |
-| `VocalistList` | Page 1 — displays the full vocalist roster with an inline "Add Vocalist" form. |
-| `VocalistCard` | A single row in the vocalist list with an amber mic avatar, song count, hover-reveal trash, and inline delete confirmation. |
-| `SongList` | Page 2 — shows songs for the selected vocalist. Includes an inline-editable vocalist name header and an inline "Add Song" form. |
-| `SongCard` | A single row in the song list showing title and metadata, with hover-reveal trash and inline delete confirmation. |
-| `SongDetail` | Page 3 — the full tab sheet. Renders all metadata fields, the chord chip list, the section list, and performance notes. |
-| `SectionEditor` | Renders one song section with its label, chord progression, and lyrics — all inline-editable — plus move and delete controls. |
-| `InlineEdit` | Universal click-to-edit component. Renders either a `<span>` (or any tag passed via the `as` prop) in display mode, or an `<input>` / `<textarea>` in edit mode. Shows a pencil icon on hover. |
-| `ChordChip` | A single amber pill showing a chord name with an × remove button. |
-
----
-
-## Tech Stack
-
-| Technology | Role |
-|---|---|
-| **React 18** | UI framework — hooks only (`useState`, `useEffect`, `useCallback`) |
-| **Tailwind CSS** | All styling — utility-class-only, no custom CSS |
-| **lucide-react** | Icon set (Guitar, Mic2, ArrowLeft, Plus, Trash2, Check, X, ChevronUp, ChevronDown, Edit2, BookOpen, Music) |
-| **No routing library** | Navigation handled with a `currentView` state object |
-| **No backend / storage** | All data lives in React state; resets on page refresh |
-
----
-
-## Getting Started
-
-### Option A — Claude Artifact (recommended for quick demo)
-
-1. Open a Claude conversation.
-2. Paste the entire contents of `App.jsx` into a React artifact.
-3. The app runs immediately with seed data.
-
-### Option B — Vite + React + Tailwind project
-
+### 1. Install Dependencies
 ```bash
-# 1. Scaffold a new Vite React project
-npm create vite@latest music-notebook -- --template react
-cd music-notebook
-
-# 2. Install dependencies
 npm install
-npm install -D tailwindcss postcss autoprefixer
-npx tailwindcss init -p
+```
 
-# 3. Install lucide-react
-npm install lucide-react
+### 2. Setup Database
+Ensure you run the SQL schema script (found in the repository or setup guides) inside the **Supabase SQL Editor** to create the `vocalists` and `songs` tables.
 
-# 4. Configure Tailwind
-#    Add "./src/**/*.{js,jsx}" to the content array in tailwind.config.js
-
-# 5. Replace src/App.jsx with the App.jsx from this folder
-
-# 6. Add Tailwind directives to src/index.css:
-#    @tailwind base;
-#    @tailwind components;
-#    @tailwind utilities;
-
-# 7. Run the dev server
+### 3. Start Local Server
+The Vite dev server runs automatically on port `5173`:
+```bash
 npm run dev
 ```
-
-### Option C — StackBlitz
-
-1. Go to [stackblitz.com/fork/react](https://stackblitz.com/fork/react)
-2. Replace the contents of `src/App.js` with `App.jsx`.
-3. Install `lucide-react` from the StackBlitz package manager.
-4. Add a Tailwind CDN script to `index.html`.
+Open **`http://localhost:5173`** in your browser to sign up and start editing!
 
 ---
 
-## Project Structure
+## ✦ Hosting on Vercel
 
+This app is optimized for zero-configuration deployments on **Vercel**:
+
+1. Push your repository to **GitHub**.
+2. Connect your GitHub repository to your **Vercel Dashboard**.
+3. Vercel automatically detects the Vite config and deploys the app to the cloud instantly.
+4. **Any new commit pushed to `main` triggers a live, automatic deployment!**
+
+---
+
+## ✦ Project Structure
 ```
 MusicNotebook/
-├── App.jsx       ← The entire application (single file, ~1 080 lines)
-└── README.md     ← This file
+├── dist/                ← Production build output
+├── src/
+│   ├── App.jsx          ← Main Application logic & view routers
+│   ├── AuthPage.jsx     ← Gothic Auth Screen (Sign In / Sign Up)
+│   ├── supabaseClient.js← Supabase initialization Client
+│   ├── index.css        ← Main stylesheets and Gothic variables
+│   └── main.jsx         ← App mount point
+├── package.json
+└── README.md            ← This file
 ```
 
-Everything is intentionally self-contained in one file for portability and simplicity.
-
----
-
-## Design Decisions
-
-- **Single-file architecture** — The entire app ships as one JSX file with no build-time configuration required, making it trivially portable to Claude artifacts, StackBlitz, or any React playground.
-- **Inline editing over forms/modals** — Every value is edited in place. This keeps the UI uncluttered and feels like editing a real notebook.
-- **No `localStorage`** — Omitted intentionally to keep the app stateless and environment-agnostic. Adding persistence would require wrapping the `useState` calls with a custom `useLocalStorage` hook or syncing to a backend.
-- **`useCallback` on all handlers** — Prevents unnecessary re-renders of child components that receive callbacks as props.
-- **`genId()` utility** — Combines `Date.now()` with a short random suffix to avoid ID collisions without needing a UUID library.
-- **Amber accent palette** — Chosen to evoke warmth and creativity against the cool slate dark background. Interactive elements (buttons, borders, underlines) use `amber-400` / `amber-500` consistently.
-- **Inline delete confirmation** — All destructive actions require a `"Yes / No"` step rendered directly on the triggering element. No `alert()`, `confirm()`, or modal overlays are used anywhere in the app.
-
----
-
-## Keyboard Shortcuts
-
-| Key | Context | Action |
-|---|---|---|
-| `Enter` | Any inline edit field (single-line) | Save the current edit |
-| `Escape` | Any inline edit field | Cancel and revert |
-| `Enter` | Add Vocalist / Add Song input | Confirm and save |
-| `Escape` | Add Vocalist / Add Song input | Cancel and close the input |
-| `Enter` | Add Chord input | Append chord chip |
-| `Escape` | Add Chord input | Cancel and close the input |
-
----
-
-*Built with React + Tailwind CSS + lucide-react. No backend required.*
+*Crafted with 🖤 for musicians who appreciate dark aesthetics and cloud-grade dependability.*

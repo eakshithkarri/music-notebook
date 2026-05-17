@@ -1,5 +1,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
+import { supabase } from "./supabaseClient";
+import AuthPage from "./AuthPage";
 import {
   Music,
   Mic2,
@@ -21,201 +23,32 @@ import {
 
 const genId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-// ─────────────────────────────────────────────
-// Seed Data  — realistic musicians, songs, sections
-// ─────────────────────────────────────────────
+// Map Supabase snake_case rows → React camelCase objects
+const mapVocalist = (v) => ({ id: v.id, name: v.name });
+const mapSong = (s) => ({
+  id: s.id,
+  vocalistId: s.vocalist_id,
+  title: s.title,
+  key: s.key,
+  timeSignature: s.time_signature,
+  bpm: s.bpm,
+  capo: s.capo,
+  chordsUsed: s.chords_used || [],
+  performanceNotes: s.performance_notes || "",
+  sections: s.sections || [],
+});
 
-const SEED_VOCALISTS = [
-  { id: "v1", name: "Elara Moon" },
-  { id: "v2", name: "Marcus Jin" },
-];
+// Loading screen
+const LoadingScreen = () => (
+  <div className="min-h-screen bg-void flex items-center justify-center">
+    <div className="text-center">
+      <div className="text-5xl mb-4 animate-float">🌹</div>
+      <p className="text-mist font-serif tracking-widest text-sm uppercase">Loading your notebook…</p>
+    </div>
+  </div>
+);
 
-const SEED_SONGS = [
-  {
-    id: "s1",
-    vocalistId: "v1",
-    title: "Coastal Drive",
-    key: "G Major",
-    timeSignature: "4/4",
-    bpm: 112,
-    capo: 2,
-    chordsUsed: ["G", "Em", "C", "D"],
-    performanceNotes:
-      "Strum lightly on verse, build on chorus. Watch the key change in the bridge — goes up a half step to Ab.",
-    sections: [
-      {
-        id: "sec1",
-        label: "Intro",
-        chords: "G - Em - C - D",
-        lyrics: "(Fingerpicked — 8 bars)",
-      },
-      {
-        id: "sec2",
-        label: "Verse 1",
-        chords: "G - Em - C - D",
-        lyrics:
-          "Windows down on the old highway\nSun is painting the hills in gold\nEvery mile feels like yesterday\nAnd every story just begs to be told",
-      },
-      {
-        id: "sec3",
-        label: "Chorus",
-        chords: "C - G - D - Em",
-        lyrics:
-          "So let the coastal wind carry us home\nWith salt on our skin and nowhere to go\nWe'll chase the light till the last ember glows\nCoastal drive, let the ocean show",
-      },
-      {
-        id: "sec4",
-        label: "Verse 2",
-        chords: "G - Em - C - D",
-        lyrics:
-          "Radio hums an old familiar tune\nYou're asleep with your head on my arm\nI'd drive a thousand miles under this moon\nJust to keep you away from harm",
-      },
-      {
-        id: "sec5",
-        label: "Bridge",
-        chords: "Am - F - C - G",
-        lyrics:
-          "Maybe we don't need a destination\nMaybe the road is the revelation\nJust you and me and the open miles\nTrading our worries for a while",
-      },
-      {
-        id: "sec6",
-        label: "Outro",
-        chords: "G - Em - C - D - G",
-        lyrics: "(Fade out — repeat chorus instrumental)",
-      },
-    ],
-  },
-  {
-    id: "s2",
-    vocalistId: "v1",
-    title: "Paper Lanterns",
-    key: "A Minor",
-    timeSignature: "3/4",
-    bpm: 88,
-    capo: 0,
-    chordsUsed: ["Am", "F", "C", "E", "G"],
-    performanceNotes:
-      "Waltz feel — emphasize beat 1. Elara should breathe before 'rise' in the hook. Subtle tremolo on outro.",
-    sections: [
-      {
-        id: "sec7",
-        label: "Intro",
-        chords: "Am - F - C - E",
-        lyrics: "(Piano intro — 4 bars slow)",
-      },
-      {
-        id: "sec8",
-        label: "Verse 1",
-        chords: "Am - F - C - E",
-        lyrics:
-          "Fold your hopes into squares of white\nPress a wish where the crease meets the light\nWe'll set them free on a winter's night\nWatch them rise out of sight",
-      },
-      {
-        id: "sec9",
-        label: "Chorus",
-        chords: "F - C - G - Am",
-        lyrics:
-          "Paper lanterns rise, rise, rise\nLighting up our frozen skies\nCarry every broken dream up high\nPaper lanterns rise",
-      },
-    ],
-  },
-  {
-    id: "s3",
-    vocalistId: "v1",
-    title: "After the Rain",
-    key: "D Major",
-    timeSignature: "4/4",
-    bpm: 96,
-    capo: 0,
-    chordsUsed: ["D", "A", "Bm", "G"],
-    performanceNotes: "Upbeat pop feel. Clap track on 2&4. Great closer song.",
-    sections: [
-      {
-        id: "sec10",
-        label: "Verse 1",
-        chords: "D - A - Bm - G",
-        lyrics:
-          "Puddles on the pavement shine bright\nEverything smells of petrichor\nAnd yesterday's storm seems so far tonight\nCan't remember what we fought for",
-      },
-      {
-        id: "sec11",
-        label: "Chorus",
-        chords: "G - D - A - Bm",
-        lyrics:
-          "After the rain we're still standing\nAfter the storm we're still here\nWashed away all the misunderstandings\nEverything's finally clear",
-      },
-    ],
-  },
-  {
-    id: "s4",
-    vocalistId: "v2",
-    title: "Iron & Rust",
-    key: "E Minor",
-    timeSignature: "4/4",
-    bpm: 140,
-    capo: 0,
-    chordsUsed: ["Em", "D", "C", "B7", "Am"],
-    performanceNotes:
-      "Hard-driving strum. Marcus hits the B7 hard on beat 4 of each verse — ride it. Scream is optional on last chorus.",
-    sections: [
-      {
-        id: "sec12",
-        label: "Intro",
-        chords: "Em - D - C - B7",
-        lyrics: "(Power chords — palm muted — 8 bars)",
-      },
-      {
-        id: "sec13",
-        label: "Verse 1",
-        chords: "Em - D - C - B7",
-        lyrics:
-          "Built our bridges out of iron and trust\nNow they're nothing but iron and rust\nFought for something that was never enough\nLeft with scars and a photograph",
-      },
-      {
-        id: "sec14",
-        label: "Pre-Chorus",
-        chords: "Am - C - D",
-        lyrics:
-          "And I keep on moving, keep on moving\nEven when the ground gives in\nI keep on moving, keep on moving\nI won't let it happen again",
-      },
-      {
-        id: "sec15",
-        label: "Chorus",
-        chords: "C - G - D - Em",
-        lyrics:
-          "Iron and rust — but I'll rise from the dust\nIron and rust — I still carry the trust\nBend me and break me, I'll come back stronger\nCan't hold me down any longer",
-      },
-    ],
-  },
-  {
-    id: "s5",
-    vocalistId: "v2",
-    title: "Neon Serenade",
-    key: "F# Minor",
-    timeSignature: "6/8",
-    bpm: 76,
-    capo: 0,
-    chordsUsed: ["F#m", "A", "E", "D", "Bm"],
-    performanceNotes:
-      "Lilting 6/8 — feel it in 2. Jazz-influenced chords on the bridge. Marcus plays it subdued at first.",
-    sections: [
-      {
-        id: "sec16",
-        label: "Verse 1",
-        chords: "F#m - A - E - D",
-        lyrics:
-          "Neon signs on a rainy street\nReflecting in the puddles at my feet\nI've been here a thousand times before\nStanding outside your revolving door",
-      },
-      {
-        id: "sec17",
-        label: "Chorus",
-        chords: "D - A - E - F#m",
-        lyrics:
-          "A neon serenade, playing just for you\nEvery colour fades but I still see your hue\nIn a city built of glass and borrowed light\nYou're my neon serenade tonight",
-      },
-    ],
-  },
-];
+
 
 // ─────────────────────────────────────────────
 // InlineEdit
@@ -864,7 +697,7 @@ const VocalistCard = ({ vocalist, songCount, onClick, onDelete }) => {
 // The home page — roster of all vocalists.
 // ─────────────────────────────────────────────
 
-const VocalistList = ({ vocalists, songs, onSelectVocalist, onAddVocalist, onDeleteVocalist }) => {
+const VocalistList = ({ vocalists, songs, onSelectVocalist, onAddVocalist, onDeleteVocalist, onLogout }) => {
   const [addingName, setAddingName] = useState("");
   const [adding, setAdding] = useState(false);
 
@@ -884,7 +717,15 @@ const VocalistList = ({ vocalists, songs, onSelectVocalist, onAddVocalist, onDel
             <Guitar className="w-6 h-6 text-crimson-light" />
             <h1 className="text-2xl font-serif font-bold text-ghost tracking-widest uppercase">✦ My Music Notebook ✦</h1>
           </div>
-          <span className="text-xs text-mist font-mono tracking-widest">{vocalists.length} vocalist{vocalists.length !== 1 ? "s" : ""}</span>
+          <div className="flex items-center gap-4">
+            <span className="text-xs text-mist font-mono tracking-widest">{vocalists.length} vocalist{vocalists.length !== 1 ? "s" : ""}</span>
+            <button
+              onClick={onLogout}
+              className="text-xs text-mist hover:text-petal border border-vine/40 hover:border-crimson/40 rounded-lg px-3 py-1.5 transition font-mono tracking-wider"
+            >
+              Sign Out
+            </button>
+          </div>
         </div>
       </header>
 
@@ -958,86 +799,133 @@ const VocalistList = ({ vocalists, songs, onSelectVocalist, onAddVocalist, onDel
 };
 
 // ─────────────────────────────────────────────
-// App — Root component. Owns all state and navigation.
+// App — Root: handles auth then renders MainApp
 // ─────────────────────────────────────────────
 
 export default function App() {
-  const [vocalists, setVocalists] = useState(SEED_VOCALISTS);
-  const [songs, setSongs] = useState(SEED_SONGS);
-  const [view, setView] = useState({
-    page: "vocalists",
-    vocalistId: null,
-    songId: null,
-  });
+  const [session, setSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
 
-  // ── Navigation helpers ──
-
-  const goToVocalists = useCallback(
-    () => setView({ page: "vocalists", vocalistId: null, songId: null }),
-    []
-  );
-
-  const goToSongs = useCallback(
-    (vocalistId) => setView({ page: "songs", vocalistId, songId: null }),
-    []
-  );
-
-  const goToSong = useCallback(
-    (vocalistId, songId) => setView({ page: "song-detail", vocalistId, songId }),
-    []
-  );
-
-  // ── Vocalist CRUD ──
-
-  const addVocalist = useCallback((name) => {
-    const v = { id: genId(), name };
-    setVocalists((prev) => [...prev, v]);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setAuthLoading(false);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
-  const deleteVocalist = useCallback((id) => {
+  if (authLoading) return <LoadingScreen />;
+  if (!session) return <AuthPage />;
+  return <MainApp session={session} />;
+}
+
+// ─────────────────────────────────────────────
+// MainApp — owns all data state + Supabase sync
+// ─────────────────────────────────────────────
+
+function MainApp({ session }) {
+  const [vocalists, setVocalists] = useState([]);
+  const [songs, setSongs] = useState([]);
+  const [dataLoading, setDataLoading] = useState(true);
+  const [view, setView] = useState({ page: "vocalists", vocalistId: null, songId: null });
+
+  // ── Load data from Supabase on mount ──
+  useEffect(() => {
+    const load = async () => {
+      const [{ data: v }, { data: s }] = await Promise.all([
+        supabase.from("vocalists").select("*").order("created_at", { ascending: true }),
+        supabase.from("songs").select("*").order("created_at", { ascending: true }),
+      ]);
+      setVocalists((v || []).map(mapVocalist));
+      setSongs((s || []).map(mapSong));
+      setDataLoading(false);
+    };
+    load();
+  }, [session.user.id]);
+
+  // ── Navigation ──
+  const goToVocalists = useCallback(() => setView({ page: "vocalists", vocalistId: null, songId: null }), []);
+  const goToSongs = useCallback((vocalistId) => setView({ page: "songs", vocalistId, songId: null }), []);
+  const goToSong = useCallback((vocalistId, songId) => setView({ page: "song-detail", vocalistId, songId }), []);
+
+  // ── Logout ──
+  const handleLogout = useCallback(async () => {
+    await supabase.auth.signOut();
+  }, []);
+
+  // ── Vocalist CRUD ──
+  const addVocalist = useCallback(async (name) => {
+    const { data } = await supabase
+      .from("vocalists")
+      .insert({ name, user_id: session.user.id })
+      .select().single();
+    if (data) setVocalists((prev) => [...prev, mapVocalist(data)]);
+  }, [session.user.id]);
+
+  const deleteVocalist = useCallback(async (id) => {
+    await supabase.from("vocalists").delete().eq("id", id);
     setVocalists((prev) => prev.filter((v) => v.id !== id));
     setSongs((prev) => prev.filter((s) => s.vocalistId !== id));
   }, []);
 
-  const updateVocalist = useCallback((updated) => {
+  const updateVocalist = useCallback(async (updated) => {
+    await supabase.from("vocalists").update({ name: updated.name }).eq("id", updated.id);
     setVocalists((prev) => prev.map((v) => (v.id === updated.id ? updated : v)));
   }, []);
 
   // ── Song CRUD ──
+  const addSong = useCallback(async (vocalistId, title) => {
+    const { data } = await supabase
+      .from("songs")
+      .insert({
+        user_id: session.user.id,
+        vocalist_id: vocalistId,
+        title,
+        key: "C Major",
+        time_signature: "4/4",
+        bpm: 120,
+        capo: 0,
+        chords_used: [],
+        performance_notes: "",
+        sections: [],
+      })
+      .select().single();
+    if (data) setSongs((prev) => [...prev, mapSong(data)]);
+  }, [session.user.id]);
 
-  const addSong = useCallback((vocalistId, title) => {
-    const s = {
-      id: genId(),
-      vocalistId,
-      title,
-      key: "C Major",
-      timeSignature: "4/4",
-      bpm: 120,
-      capo: 0,
-      chordsUsed: [],
-      sections: [],
-      performanceNotes: "",
-    };
-    setSongs((prev) => [...prev, s]);
-    return s;
-  }, []);
-
-  const deleteSong = useCallback((id) => {
+  const deleteSong = useCallback(async (id) => {
+    await supabase.from("songs").delete().eq("id", id);
     setSongs((prev) => prev.filter((s) => s.id !== id));
   }, []);
 
-  const updateSong = useCallback((updated) => {
+  const updateSong = useCallback(async (updated) => {
+    // Optimistic local update
     setSongs((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+    // Sync to Supabase
+    await supabase.from("songs").update({
+      title: updated.title,
+      key: updated.key,
+      time_signature: updated.timeSignature,
+      bpm: updated.bpm,
+      capo: updated.capo,
+      chords_used: updated.chordsUsed,
+      performance_notes: updated.performanceNotes,
+      sections: updated.sections,
+      vocalist_id: updated.vocalistId,
+    }).eq("id", updated.id);
   }, []);
 
-  // ── Derive current data from view ──
-
+  // ── Derived data ──
   const currentVocalist = vocalists.find((v) => v.id === view.vocalistId);
   const currentSong = songs.find((s) => s.id === view.songId);
   const vocalistSongs = songs.filter((s) => s.vocalistId === view.vocalistId);
 
-  // ── Render ──
+  if (dataLoading) return <LoadingScreen />;
 
+  // ── Render ──
   if (view.page === "song-detail" && currentSong && currentVocalist) {
     return (
       <SongDetail
@@ -1056,9 +944,7 @@ export default function App() {
         songs={vocalistSongs}
         onBack={goToVocalists}
         onSelectSong={(s) => goToSong(view.vocalistId, s.id)}
-        onAddSong={(title) => {
-          const s = addSong(view.vocalistId, title);
-        }}
+        onAddSong={(title) => addSong(view.vocalistId, title)}
         onDeleteSong={deleteSong}
         onUpdateVocalist={updateVocalist}
       />
@@ -1072,6 +958,7 @@ export default function App() {
       onSelectVocalist={(v) => goToSongs(v.id)}
       onAddVocalist={addVocalist}
       onDeleteVocalist={deleteVocalist}
+      onLogout={handleLogout}
     />
   );
 }
